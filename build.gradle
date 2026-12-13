@@ -1,8 +1,16 @@
 
 plugins {
+    // Javaのビルド・テスト
     id 'java'
+
+    // Spring Bootの起動・ビルド
     id 'org.springframework.boot' version '4.0.5'
+
+    // 依存ライブラリのバージョン管理
     id 'io.spring.dependency-management' version '1.1.7'
+
+    // コードの自動整形・整形チェック
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 group = 'com.example.springpractice'
@@ -19,12 +27,80 @@ repositories {
 }
 
 dependencies {
+    // REST APIの開発環境
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
+    // JUnit・Spring Bootのテスト環境
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// ==================================================
+// コード自動整形
+// spotlessApply : 自動整形
+// spotlessCheck : 整形ルールのチェック
+// ==================================================
+spotless {
+    // 文字コードと改行コードの統一
+    encoding 'UTF-8'
+    lineEndings 'UNIX'
+
+    // Javaの整形
+    java {
+        // 手書きのJavaソースのみを対象とする
+        target 'src/main/java/**/*.java',
+               'src/test/java/**/*.java'
+
+        // 自動生成コードは対象外とする
+        targetExclude '**/generated/**'
+
+        // Google Java Formatの4スペース形式を使用
+        googleJavaFormat('1.25.2').aosp()
+
+        // 不要なimportを削除する
+        removeUnusedImports()
+    }
+
+    // OpenAPI・YAML・JSONの整形
+    format('yamlAndJson') {
+        target 'openapi/**/*.yaml',
+               'openapi/**/*.yml',
+               'openapi/**/*.json',
+               'src/main/resources/**/*.yaml',
+               'src/main/resources/**/*.yml',
+               'src/main/resources/**/*.json'
+
+        // Prettierによる整形ルール
+        prettier('3.6.2').config([
+            // インデントは2スペース
+            tabWidth: 2,
+
+            // タブではなくスペースを使用
+            useTabs: false,
+
+            // 1行の推奨文字数
+            printWidth: 100,
+
+            // 改行コードはLF
+            endOfLine: 'lf'
+        ])
+    }
+
+    // Gradle・共通設定ファイルの簡易整形
+    format('misc') {
+        target '*.gradle',
+               '.gitignore',
+               '.gitattributes',
+               '.editorconfig'
+
+        // 行末の不要な空白を削除
+        trimTrailingWhitespace()
+
+        // ファイル末尾に改行を追加
+        endWithNewline()
+    }
 }

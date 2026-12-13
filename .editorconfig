@@ -1,0 +1,23 @@
+# 上位ディレクトリの設定を参照しない
+root = true
+
+# 全ファイル共通の編集ルール
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# OpenAPI・設定ファイルは2スペース
+[*.{yaml,yml,json,toml}]
+indent_size = 2
+
+# Markdownの改行表現を維持する
+[*.md]
+trim_trailing_whitespace = false
+
+# Windowsバッチファイルの改行コード
+[*.bat]
+end_of_line = crlf
