@@ -1,0 +1,31 @@
+# ==================================================
+# 受注部分更新リクエストの型定義
+# ==================================================
+SalesOrderUpdateRequest:
+  title: SalesOrderUpdateRequest
+  type: object
+  description: 受注部分更新リクエスト
+
+  # 未定義の項目による更新を許可しない。
+  additionalProperties: false
+
+  # minPropertiesはオブジェクト内の最小項目数。
+  # 1を指定することで空のオブジェクト{}を許可しない。
+  minProperties: 1
+
+  properties:
+    customerName:
+      type: string
+      description: 変更後の取引先名
+      minLength: 1
+      maxLength: 10
+
+    orderAmount:
+      type: integer
+      format: int64
+      description: 変更後の受注金額（税込・円）
+      minimum: 0
+      maximum: 999999999
+
+    status:
+      $ref: "../get/sales-order-list-schema.yaml#/SalesOrderStatus"

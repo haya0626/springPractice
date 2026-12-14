@@ -1,0 +1,111 @@
+# ==================================================
+# 受注一覧取得APIのスキーマ定義
+# ==================================================
+
+# ==================================================
+# 受注ステータス
+# ==================================================
+SalesOrderStatus:
+  title: SalesOrderStatus
+
+  type: string
+
+  description: |
+    受注ステータス
+    - DRAFT: 未確定
+    - CONFIRMED: 確定
+    - SHIPPED: 出荷済
+    - CANCELLED: キャンセル済
+
+  enum:
+    - DRAFT
+    - CONFIRMED
+    - SHIPPED
+    - CANCELLED
+
+# ==================================================
+# 受注情報
+#
+# POST・PATCHの正常レスポンスでも再利用する。
+# ==================================================
+SalesOrderResponse:
+  title: SalesOrderResponse
+
+  type: object
+
+  description: 受注情報
+
+  # 必須となるプロパティ名の一覧。
+  required:
+    - orderId
+    - orderNumber
+    - customerName
+    - orderDate
+    - orderAmount
+    - status
+
+  properties:
+    # 受注ID
+    orderId:
+      type: string
+      description: 受注ID
+      readOnly: true
+
+    # 受注番号
+    orderNumber:
+      type: string
+      description: 受注番号
+      readOnly: true
+
+    # 取引先名
+    customerName:
+      type: string
+      description: 取引先名
+      minLength: 1
+      maxLength: 10
+
+    # 受注日
+    orderDate:
+      type: string
+      format: date
+      description: 受注日
+      example: "2026-12-10"
+
+    # 受注金額
+    orderAmount:
+      type: integer
+      format: int64
+      description: 受注金額（税込・円）
+      minimum: 0
+      maximum: 999999999
+
+    # 受注ステータス
+    status:
+      $ref: "#/SalesOrderStatus"
+
+# ==================================================
+# 受注一覧取得レスポンス
+# ==================================================
+SalesOrderListResponse:
+  title: SalesOrderListResponse
+  type: object
+  description: ページネーション付き受注一覧
+
+  required:
+    - items
+    - page
+    - size
+    - totalElements
+
+  properties:
+    # 受注一覧
+    items:
+      type: array
+      description: 受注一覧
+
+      # 配列に含められる要素の最大件数。
+      maxItems: 100
+
+      # arrayではitemsで配列の要素型を指定する。
+      items:
+        $ref: "#/SalesOrderResponse"

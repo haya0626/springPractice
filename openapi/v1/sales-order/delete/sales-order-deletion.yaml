@@ -1,0 +1,36 @@
+# ==================================================
+# DELETE：受注削除API
+# ==================================================
+delete:
+  tags:
+    - SalesOrder
+
+  summary: 受注削除
+
+  description: 指定された受注情報を削除する。
+
+  operationId: deleteSalesOrder
+
+  parameters:
+    - name: orderId
+      in: path
+      description: 削除対象の受注ID
+      required: true
+
+      schema:
+        type: string
+
+      example: "1"
+
+  responses:
+    "204":
+      description: 受注削除成功
+
+    "400":
+      description: 受注IDの形式が不正
+
+    "404":
+      description: 対象の受注情報が存在しない
+
+    "500":
+      description: サーバー内部エラー

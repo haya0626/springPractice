@@ -1,6 +1,38 @@
+# ==================================================
+# Spring Boot基本設定
+# ==================================================
 spring:
   application:
+    # アプリケーション名称
     name: spring-practice
 
 server:
+  # アプリケーションの起動ポート
   port: 8080
+
+# ==================================================
+# springdoc-openapi / Swagger UI設定
+# ==================================================
+springdoc:
+  swagger-ui:
+    # Swagger UIのアクセスURL
+    path: /swagger-ui.html
+
+    # Swagger UIが読み込むOpenAPI仕様のURL
+    url: /openapi/openapi.yaml
+
+    # デフォルトのサンプルAPIを非表示にする。
+    disable-swagger-default-url: true
+
+    # API詳細の初期表示状態
+    #
+    # none : すべて閉じる
+    # list : API一覧を展開する
+    # full : API詳細まで展開する
+    doc-expansion: list
+
+    # APIのoperationIdを表示する。
+    display-operation-id: true
+
+    # APIの検索機能を有効にする。
+    filter: true

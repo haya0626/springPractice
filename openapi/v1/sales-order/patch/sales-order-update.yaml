@@ -1,0 +1,48 @@
+# ==================================================
+# PATCH：受注情報の部分更新API
+# ==================================================
+patch:
+  tags:
+    - SalesOrder
+
+  summary: 受注情報更新
+
+  description: 指定された受注情報を部分更新する。
+
+  operationId: updateSalesOrder
+
+  parameters:
+    - name: orderId
+      in: path
+      description: 更新対象の受注ID
+      required: true
+
+      schema:
+        type: string
+
+  requestBody:
+    description: 部分更新する受注情報
+    required: true
+
+    content:
+      application/json:
+        schema:
+          $ref: "./sales-order-update-schema.yaml#/SalesOrderUpdateRequest"
+
+  responses:
+    "200":
+      description: 受注更新成功
+
+      content:
+        application/json:
+          schema:
+            $ref: "../get/sales-order-list-schema.yaml#/SalesOrderResponse"
+
+    "400":
+      description: 更新内容または受注IDが不正
+
+    "404":
+      description: 対象の受注情報が存在しない
+
+    "500":
+      description: サーバー内部エラー

@@ -1,0 +1,37 @@
+# ==================================================
+# POST：受注新規登録API
+# ==================================================
+post:
+  tags:
+    - SalesOrder
+
+  summary: 受注新規登録
+
+  description: 新規受注情報を登録する。
+
+  operationId: registerSalesOrder
+
+  requestBody:
+    description: 新規登録する受注情報
+
+    required: true
+
+    content:
+      application/json:
+        schema:
+          $ref: "./sales-order-registration-schema.yaml#/SalesOrderRegistrationRequest"
+
+  responses:
+    "201":
+      description: 受注登録成功
+
+      content:
+        application/json:
+          schema:
+          $ref: "../get/sales-order-list-schema.yaml#/SalesOrderResponse"
+
+    "400":
+      description: 登録内容が不正
+
+    "500":
+      description: サーバー内部エラー

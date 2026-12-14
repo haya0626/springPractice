@@ -1,0 +1,50 @@
+# ==================================================
+# OpenAPI仕様のエントリーポイント
+#
+# このファイルはAPI全体の基本情報と参照先を管理する。
+# 個別のAPI仕様やデータ型は参照先のファイルに定義する。
+# ==================================================
+
+# OpenAPI自体の仕様バージョン
+openapi: 3.0.3
+
+# API全体の基本情報
+info:
+  # APIの名称
+  title: Order Management API
+
+  # 提供するAPIのバージョン
+  version: 1.0.0
+
+  # APIの概要
+  description: 受発注管理システムのAPI仕様
+
+# APIの接続先
+# 開発環境・検証環境など複数の接続先を定義できる。
+servers:
+  - url: http://localhost:8080
+    description: ローカル開発環境
+
+# APIを業務単位でグループ化する。
+# Swagger UIではタグ単位でAPIがまとめられる。
+tags:
+  - name: SalesOrder
+    description: 受注管理
+
+# APIのエンドポイント定義
+paths:
+  # 受注一覧取得API
+  /api/v1/sales-orders/list:
+    $ref: "./v1/sales-order/get/sales-order-list.yaml"
+
+  # 受注新規登録API
+  /api/v1/sales-orders/register:
+    $ref: "./v1/sales-order/post/sales-order-registration.yaml"
+
+  # 受注情報更新API
+  /api/v1/sales-orders/{orderId}/update:
+    $ref: "./v1/sales-order/patch/sales-order-update.yaml"
+
+  # 受注削除API
+  /api/v1/sales-orders/{orderId}/delete:
+    $ref: "./v1/sales-order/delete/sales-order-deletion.yaml"

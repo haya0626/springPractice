@@ -1,0 +1,38 @@
+# ==================================================
+# 受注新規登録リクエストの型定義
+# ==================================================
+SalesOrderRegistrationRequest:
+  title: SalesOrderRegistrationRequest
+  type: object
+  description: 受注新規登録リクエスト
+
+  # additionalPropertiesは未定義項目の許可設定。
+  #
+  # true  : 定義されていない項目を許可する。
+  # false : 定義されていない項目を許可しない。
+  additionalProperties: false
+
+  required:
+    - customerName
+    - orderDate
+    - orderAmount
+
+  properties:
+    customerName:
+      type: string
+      description: 取引先名
+      minLength: 1
+      maxLength: 10
+
+    orderDate:
+      type: string
+      format: date
+      description: 受注日
+      example: "2026-12-10"
+
+    orderAmount:
+      type: integer
+      format: int64
+      description: 受注金額（税込・円）
+      minimum: 0
+      maximum: 999999999

@@ -1,0 +1,60 @@
+# ==================================================
+# GET：受注一覧取得API
+# ==================================================
+get:
+  tags:
+    - SalesOrder
+
+  summary: 受注一覧取得
+
+  description: 指定された検索条件に一致する受注情報を取得する。
+
+  operationId: getSalesOrderList
+
+  parameters:
+    - name: orderNumber
+      in: query
+      description: 受注番号
+      required: false
+      schema:
+        type: string
+
+    - name: customerName
+      in: query
+      description: 取引先名
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 10
+
+    - name: orderDate
+      in: query
+      description: 受注日（完全一致）
+      required: false
+      schema:
+        type: string
+        format: date
+        example: "2026-12-10"
+
+    - name: status
+      in: query
+      description: 受注ステータス
+      required: false
+      schema:
+        $ref: "./sales-order-list-schema.yaml#/SalesOrderStatus"
+
+  responses:
+    "200":
+      description: 受注一覧取得成功
+
+      content:
+        application/json:
+          schema:
+            $ref: "./sales-order-list-schema.yaml#/SalesOrderListResponse"
+
+    "400":
+      description: 検索条件が不正
+
+    "500":
+      description: サーバー内部エラー
