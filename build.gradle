@@ -11,6 +11,9 @@ plugins {
 
     // コードの自動整形・整形チェック
     id 'com.diffplug.spotless' version '8.12.0'
+
+    // OpenAPIからJavaコードを自動生成する
+    id 'org.openapi.generator' version '7.28.0'
 }
 
 group = 'com.example.springpractice'
@@ -29,6 +32,12 @@ repositories {
 dependencies {
     // REST APIの開発環境
     implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Swagger UIによるOpenAPI仕様の可視化
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2'
+
+    // Jakarta Bean Validationによる入力値検証
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
 
     // JUnit・Spring Bootのテスト環境
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -103,4 +112,194 @@ spotless {
         // ファイル末尾に改行を追加
         endWithNewline()
     }
+}
+
+// ==================================================
+// OpenAPI仕様の公開
+//
+// OpenAPIのディレクトリ構造を維持したまま、
+// Spring Bootの静的リソースとして配置する。
+//
+// コピー元：openapi/
+// コピー先：build/resources/main/static/openapi/
+//
+// Swagger UIから外部参照先のYAMLも読み込めるようにする。
+// ==================================================
+tasks.named('processResources') {
+    from('openapi') {
+        into 'static/openapi'
+    }
+}
+
+// ==================================================
+// OpenAPI Generator
+//
+// OpenAPI仕様から以下のJavaコードを自動生成する。
+// ・APIインターフェース
+// ・リクエストDTO
+// ・レスポンスDTO
+// ・enum
+//
+// 自動生成コードはbuildディレクトリに配置する。
+// 生成コードを直接編集せず、OpenAPIを修正する。
+// ==================================================
+
+// OpenAPI仕様の入口
+// GradleのRegularFile型として取得する
+def openApiSpec = layout.projectDirectory.file('openapi/openapi.yaml')
+
+// Javaコードの自動生成先
+// GradleのProvider<Directory>型として取得する
+def openApiOutput = layout.buildDirectory.dir('generated/openapi')
+
+// ==================================================
+// OpenAPI仕様の検証
+//
+// openApiValidate : OpenAPI仕様の検証
+//
+// OpenAPI標準仕様に沿って記述されているか確認する。
+// ==================================================
+openApiValidate {
+    // RegularFile型でOpenAPI仕様を指定する
+    inputSpec.set(openApiSpec)
+}
+
+// ==================================================
+// Javaコードの自動生成設定
+//
+// openApiGenerate : Javaコードの自動生成
+// ==================================================
+openApiGenerate {
+    // 使用するGenerator
+    // spring : Spring Boot向けのサーバーコード生成
+    generatorName.set('spring')
+
+    // Spring Boot用のテンプレートを使用する
+    library.set('spring-boot')
+
+    // 読み込むOpenAPI仕様
+    // 外部ファイルへの$refも参照する
+    inputSpec.set(openApiSpec)
+
+    // 自動生成先ディレクトリ
+    outputDir.set(openApiOutput)
+
+    // APIインターフェースのパッケージ名
+    apiPackage.set('com.example.springpractice.generated.api')
+
+    // DTO・enumのパッケージ名
+    modelPackage.set('com.example.springpractice.generated.model')
+
+    // 仕様の検証を有効にする
+    validateSpec.set(true)
+
+    // 再生成時に以前の生成ファイルを削除する
+    // OpenAPIから削除した型が残ることを防止する
+    cleanupOutput.set(true)
+
+    // ==================================================
+    // 自動生成するファイルの種類
+    //
+    // 空文字は該当する種類をすべて生成する指定。
+    // 不要なテストやドキュメントは生成しない。
+    // ==================================================
+    globalProperties.set([
+        apis: '',
+        models: '',
+        apiDocs: 'false',
+        modelDocs: 'false',
+        apiTests: 'false',
+        modelTests: 'false'
+    ])
+
+    // ==================================================
+    // Spring向けのコード生成オプション
+    // ==================================================
+    configOptions.set([
+        // Spring Boot 4向けのコードを生成する
+        useSpringBoot4: 'true',
+
+        // Spring Boot 4に合わせてJackson 3を使用する
+        useJackson3: 'true',
+
+        // Controllerの実装は生成せず、
+        // APIインターフェースを生成する
+        interfaceOnly: 'true',
+
+        // 仮のデフォルト実装を生成しない
+        // Controller側で各メソッドを実装する
+        skipDefaultInterface: 'true',
+
+        // OpenAPIのtagsをクラス名に利用する
+        // SalesOrder → SalesOrderApi.java
+        useTags: 'true',
+
+        // Jakarta Bean Validationを使用する
+        // required、minLength、maximumなどの制約を
+        // 対応するJavaアノテーションへ変換する
+        useBeanValidation: 'true',
+
+        // LocalDate、OffsetDateTimeなどを使用する
+        dateLibrary: 'java8',
+
+        // HTTPステータスやレスポンスボディを
+        // ResponseEntityで制御できるようにする
+        useResponseEntity: 'true',
+
+        // OpenAPI Nullable専用ライブラリは使用しない
+        // PATCHでのnullと未指定の区別は実装時に検討する
+        openApiNullable: 'false',
+
+        // Swagger用の追加アノテーションは生成しない
+        annotationLibrary: 'none',
+
+        // Generatorによる仕様公開は行わない
+        // 作成済みのSwagger UI設定を使用する
+        documentationProvider: 'none',
+
+        // Generator独自のSwagger UI設定は生成しない
+        useSwaggerUI: 'false',
+
+        // Javaソースコードの配置先
+        sourceFolder: 'src/main/java',
+
+        // 生成日時をコードに含めない
+        // 不要な差分の発生を防止する
+        hideGenerationTimestamp: 'true'
+    ])
+}
+
+// ==================================================
+// 分割されたOpenAPIファイルの変更検知
+//
+// ルートファイルだけでなく、配下のAPI定義や
+// スキーマ定義が変更された場合も再生成する。
+// ==================================================
+tasks.named('openApiGenerate') {
+    inputs.dir('openapi')
+}
+
+// ==================================================
+// 自動生成コードをJavaのコンパイル対象に追加する
+//
+// src/main/javaにコピーする必要はない。
+// ==================================================
+sourceSets {
+    main {
+        java {
+            srcDir(openApiOutput.map {
+                it.dir('src/main/java')
+            })
+        }
+    }
+}
+
+// ==================================================
+// Javaのコンパイル前にOpenAPIからコードを生成する
+//
+// clean buildやbootRunを実行した場合も、
+// 必要に応じて自動生成される。
+// ==================================================
+tasks.named('compileJava') {
+    dependsOn tasks.named('openApiGenerate')
 }
