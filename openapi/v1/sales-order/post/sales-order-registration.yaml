@@ -28,7 +28,7 @@ post:
       content:
         application/json:
           schema:
-          $ref: "../get/sales-order-list-schema.yaml#/SalesOrderResponse"
+            $ref: "../get/sales-order-list-schema.yaml#/SalesOrderResponse"
 
     "400":
       description: 登録内容が不正
