@@ -19,16 +19,25 @@ plugins {
 group = 'com.example.springpractice'
 version = '0.0.1-SNAPSHOT'
 
+// ==================================================
+// Java実行環境
+// ==================================================
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(22)
     }
 }
 
+// ==================================================
+// 依存ライブラリの取得先
+// ==================================================
 repositories {
     mavenCentral()
 }
 
+// ==================================================
+// 依存ライブラリ
+// ==================================================
 dependencies {
     // REST APIの開発環境
     implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -44,12 +53,16 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// ==================================================
+// テスト設定
+// ==================================================
 tasks.named('test') {
     useJUnitPlatform()
 }
 
 // ==================================================
 // コード自動整形
+//
 // spotlessApply : 自動整形
 // spotlessCheck : 整形ルールのチェック
 // ==================================================
@@ -106,10 +119,10 @@ spotless {
                '.gitattributes',
                '.editorconfig'
 
-        // 行末の不要な空白を削除
+        // 行末の不要な空白を削除する
         trimTrailingWhitespace()
 
-        // ファイル末尾に改行を追加
+        // ファイル末尾に改行を追加する
         endWithNewline()
     }
 }
